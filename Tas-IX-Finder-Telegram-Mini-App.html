@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Tas-IX Finder — каталог полезных сайтов и ресурсов Узбекистана, адаптированный для Telegram Mini Apps.">
+  <title>Tas-IX Finder — каталог ресурсов</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2217%22%20fill%3D%22%231e293b%22%20stroke%3D%22%23334155%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2219%22%20fill%3D%22none%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%222.5%22%20opacity%3D%22.9%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M43.5%2017.5%2035.2%2035.2%2017.5%2043.5%2025.8%2025.8Z%22%20fill%3D%22%2338bdf8%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2231.9%22%20cy%3D%2232%22%20r%3D%223.4%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M32%207v5M57%2032h-5M32%2057v-5M7%2032h5%22%20stroke%3D%22%237dd3fc%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%0A%3C%2Fsvg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-hover: #263449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --blue-hover: #7dd3fc;
+      --yellow: #facc15;
+      --danger: #f87171;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; min-height: var(--tg-viewport-stable-height, 100%); }
+    body {
+      min-height: 100vh;
+      min-height: var(--tg-viewport-stable-height, 100vh);
+      margin: 0;
+      padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      overscroll-behavior-y: contain;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button, a, input { -webkit-tap-highlight-color: transparent; }
+    button, a { touch-action: manipulation; }
+    .app { width: min(100%, 900px); margin: 0 auto; }
+    header { text-align: center; padding: 22px 0 20px; }
+    .brand { display: flex; align-items: center; justify-content: center; gap: 12px; width: fit-content; max-width: 100%; margin: 0 auto; }
+    .brand-logo { display: block; width: 46px; height: 46px; flex: 0 0 46px; }
+    h1 { margin: 0; font-size: clamp(25px, 4vw, 30px); letter-spacing: -.7px; }
+    h1 span { color: var(--blue); }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+
+    .top-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+    .add-toggle-btn, .form-submit, .filter-btn, .icon-btn, .visit-btn {
+      border: 0; cursor: pointer; transition: .16s ease;
+    }
+    .add-toggle-btn {
+      padding: 9px 16px; border-radius: 10px;
+      background: var(--panel); color: var(--blue);
+      border: 1px solid var(--blue); font-weight: 650;
+    }
+    .add-toggle-btn:hover { background: var(--blue); color: var(--bg); }
+
+    .add-form-box {
+      display: none; margin: 0 0 18px; padding: 17px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .add-form-box.open { display: block; }
+    .add-form-box h2 { margin: 0 0 13px; font-size: 17px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-input, .search-input {
+      width: 100%; min-width: 0; padding: 12px 14px;
+      color: var(--text); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 10px;
+      outline: none;
+    }
+    .form-input:focus, .search-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #38bdf822; }
+    .form-input::placeholder, .search-input::placeholder { color: #78879b; }
+    .form-full { grid-column: 1 / -1; }
+    .form-submit { padding: 11px 16px; border-radius: 10px; background: var(--blue); color: #082f49; font-weight: 750; }
+    .form-submit:hover { background: var(--blue-hover); }
+
+    .search-box { margin-bottom: 13px; }
+    .search-input { background: var(--panel); font-size: 15px; padding: 13px 16px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .filter-btn {
+      padding: 7px 13px; border: 1px solid var(--border); border-radius: 20px;
+      color: #cbd5e1; background: var(--panel); font-size: 13px;
+    }
+    .filter-btn:hover { border-color: var(--blue); color: white; }
+    .filter-btn.active { background: var(--blue); color: #082f49; border-color: var(--blue); font-weight: 700; }
+    .filter-btn.fav-tab.active { background: var(--yellow); border-color: var(--yellow); color: #422006; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .card {
+      min-width: 0; padding: 15px; display: flex; flex-direction: column;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); transition: background .16s, border-color .16s;
+    }
+    .card:hover { background: var(--panel-hover); border-color: #475569; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .badges-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #0284c7; color: white; font-size: 11px; }
+    .badge.custom { background: #475569; color: #e2e8f0; }
+    .card-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .icon-btn {
+      display: inline-grid; place-items: center; min-width: 28px; min-height: 28px;
+      padding: 2px 4px; color: #718096; background: transparent; border-radius: 7px; font-size: 20px;
+    }
+    .icon-btn:hover { background: #ffffff0d; color: var(--yellow); }
+    .fav-btn.saved { color: var(--yellow); }
+    .del-btn { font-size: 16px; }
+    .del-btn:hover { color: var(--danger); }
+    .card h2 { margin: 0 0 6px; font-size: 17px; overflow-wrap: anywhere; }
+    .card p { flex: 1; margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.48; }
+    .visit-btn {
+      display: block; width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: var(--blue); color: #082f49; text-align: center;
+      text-decoration: none; font-weight: 750;
+    }
+    .visit-btn:hover { background: var(--blue-hover); }
+    .empty { grid-column: 1 / -1; padding: 34px 12px; color: #718096; text-align: center; }
+    .notice { min-height: 20px; margin: 10px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+    footer { margin: 38px auto 0; padding: 0 0 18px; color: #64748b; text-align: center; font-size: 11px; line-height: 1.5; }
+
+    @media (max-width: 600px) {
+      body { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+      header { padding-top: 18px; }
+      .grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-full { grid-column: auto; }
+      .card { padding: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Логотип Tas-IX Finder" focusable="false">
+          <rect x="2" y="2" width="60" height="60" rx="17" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+          <circle cx="32" cy="32" r="19" fill="none" stroke="#38bdf8" stroke-width="2.5" opacity=".9"/>
+          <path d="M43.5 17.5 35.2 35.2 17.5 43.5 25.8 25.8Z" fill="#38bdf8"/>
+          <circle cx="31.9" cy="32" r="3.4" fill="#f8fafc"/>
+          <path d="M32 7v5M57 32h-5M32 57v-5M7 32h5" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        </svg>
+        <h1>Tas-IX <span>Finder</span></h1>
+      </div>
+      <p class="subtitle">Удобный навигатор по ресурсам внутри сети Узбекистана</p>
+      <div class="top-actions">
+        <button type="button" class="add-toggle-btn" id="shareBtn">↗ Поделиться</button>
+        <button type="button" class="add-toggle-btn" id="toggleFormBtn" aria-expanded="false" aria-controls="addFormBox">+ Добавить свой сайт</button>
+      </div>
+    </header>
+
+    <section class="add-form-box" id="addFormBox" aria-labelledby="formTitle">
+      <h2 id="formTitle">Добавить ресурс в личный каталог</h2>
+      <form id="addSiteForm" class="form-grid">
+        <input class="form-input" id="siteName" name="siteName" type="text" maxlength="70" placeholder="Название (например, Kino.uz)" aria-label="Название сайта" required>
+        <input class="form-input" id="siteUrl" name="siteUrl" type="text" maxlength="300" placeholder="Ссылка (например, https://kino.uz)" aria-label="Адрес сайта" required>
+        <input class="form-input form-full" id="siteCategory" name="siteCategory" type="text" maxlength="40" placeholder="Категория (например, Кино и ТВ, Игры, Софт)" aria-label="Категория" required>
+        <input class="form-input form-full" id="siteDesc" name="siteDesc" type="text" maxlength="220" placeholder="Краткое описание (необязательно)" aria-label="Описание">
+        <button type="submit" class="form-submit form-full">Сохранить сайт</button>
+      </form>
+      <p class="notice" id="formNotice" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="search-box">
+      <input class="search-input" type="search" id="searchInput" placeholder="Поиск по названию, описанию или категории..." aria-label="Поиск по каталогу">
+    </div>
+
+    <nav class="filters" id="categoryFilters" aria-label="Фильтр категорий"></nav>
+    <main class="grid" id="sitesGrid" aria-live="polite"></main>
+
+    <footer>
+      Tas-IX Finder — информационный справочник. Сайты принадлежат их владельцам.
+      Доступность ресурсов и их принадлежность к локальной сети не гарантируются.
+      <br><span id="storageStatus">Каталог загружается…</span>
+    </footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    // Telegram WebApp API. В обычном браузере приложение продолжает работать автономно.
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const isTelegramApp = Boolean(tg);
+    if (tg) {
+      try {
+        if (typeof tg.ready === "function") tg.ready();
+        if (typeof tg.expand === "function") tg.expand();
+        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#0f172a");
+        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#0f172a");
+      } catch (error) {
+        console.warn("Не удалось применить настройки Telegram WebApp:", error);
+      }
+    }
+
+    const defaultSites = [
+      {
+        id: "default-itv",
+        name: "iTV.uz",
+        category: "Кино и ТВ",
+        desc: "Онлайн-кинотеатр, телеканалы в прямом эфире и радио.",
+        url: "https://itv.uz"
+      },
+      {
+        id: "default-mover",
+        name: "Mover.uz",
+        category: "Видео",
+        desc: "Локальный видеохостинг с блогами, клипами и передачами.",
+        url: "https://mover.uz"
+      },
+      {
+        id: "default-okay",
+        name: "Okay.uz",
+        category: "Кино и музыка",
+        desc: "Медиапортал с фильмами, сериалами, клипами и музыкальными подборками.",
+        url: "https://okay.uz"
+      },
+      {
+        id: "default-muz",
+        name: "Muz.uz",
+        category: "Музыка",
+        desc: "Музыкальный ресурс для прослушивания и поиска музыки.",
+        url: "https://muz.uz"
+      },
+      {
+        id: "default-ziyo",
+        name: "Ziyo.uz",
+        category: "Образование",
+        desc: "Образовательный портал с книгами, статьями и учебными материалами.",
+        url: "https://ziyo.uz"
+      },
+      {
+        id: "default-tasix",
+        name: "Tas-IX.net",
+        category: "Торренты",
+        desc: "Ресурс, представленный в исходном списке каталога.",
+        url: "https://tas-ix.net"
+      },
+      {
+        id: "default-mediabay",
+        name: "Mediabay",
+        category: "Кино и ТВ",
+        desc: "Онлайн-ТВ, фильмы и сериалы.",
+        url: "https://mediabay.uz"
+      },
+      {
+        id: "default-tvcom",
+        name: "TVCOM",
+        category: "Кино и ТВ",
+        desc: "Онлайн-кинотеатр и телеканалы в прямом эфире.",
+        url: "https://tvcom.uz"
+      },
+      {
+        id: "default-kinom",
+        name: "Kinom.uz",
+        category: "Кино и ТВ",
+        desc: "Онлайн-телевидение, фильмы и сериалы.",
+        url: "https://kinom.uz"
+      },
+      {
+        id: "default-telegram-uz",
+        name: "Telegram.uz",
+        category: "Общение",
+        desc: "Веб-ресурс с доступом к мессенджеру Telegram.",
+        url: "https://telegram.uz"
+      },
+      {
+        id: "default-idum",
+        name: "IDUM.uz",
+        category: "Образование",
+        desc: "Портал об образовании, учебных материалах и воспитании.",
+        url: "https://idum.uz"
+      },
+      {
+        id: "default-buxdu",
+        name: "BuxDU",
+        category: "Образование",
+        desc: "Официальный сайт Бухарского государственного университета.",
+        url: "https://buxdu.uz"
+      },
+      {
+        id: "default-oneid",
+        name: "ID.UZ",
+        category: "Государственные сервисы",
+        desc: "Система единой идентификации пользователей.",
+        url: "https://one.id.uz"
+      },
+      {
+        id: "default-beepul",
+        name: "Beepul",
+        category: "Финансы и платежи",
+        desc: "Платёжный сервис для повседневных операций.",
+        url: "https://beepul.uz"
+      },
+      {
+        id: "default-uzdc",
+        name: "UzCloud",
+        category: "IT и облачные сервисы",
+        desc: "Облачная инфраструктура и цифровые сервисы для бизнеса.",
+        url: "https://uzdc.uz"
+      },
+      {
+        id: "default-opencloud",
+        name: "Open Cloud",
+        category: "IT и облачные сервисы",
+        desc: "Облачные решения, инфраструктура и резервное копирование.",
+        url: "https://opencloud.uz"
+      },
+      {
+        id: "default-age",
+        name: "AGE Computers",
+        category: "Магазины",
+        desc: "Интернет-магазин компьютерной техники и аксессуаров.",
+        url: "https://age.uz"
+      },
+      {
+        id: "default-robocontest",
+        name: "RoboContest",
+        category: "Образование и IT",
+        desc: "Платформа соревнований по программированию и алгоритмам.",
+        url: "https://robocontest.uz"
+      },
+      {
+        id: "default-didox",
+        name: "Didox.uz",
+        category: "Бизнес-сервисы",
+        desc: "Сервис электронного документооборота и электронных счетов-фактур.",
+        url: "https://didox.uz"
+      },
+      {
+        id: "default-egov",
+        name: "Egov.uz",
+        category: "Государственные сервисы",
+        desc: "Портал проектов и цифровых сервисов электронного правительства.",
+        url: "https://egov.uz"
+      },
+      {
+        id: "default-utube",
+        name: "uTube.uz",
+        category: "Видео",
+        desc: "Видеохостинг с пользовательскими видеоматериалами.",
+        url: "https://utube.uz"
+      },
+      {
+        id: "default-career-edu",
+        name: "Career Edu",
+        category: "Образование и работа",
+        desc: "Платформа вакансий, стажировок и карьерного развития студентов.",
+        url: "https://career.edu.uz"
+      },
+      {
+        id: "default-ziyonet",
+        name: "ZiyoNET",
+        category: "Образование",
+        desc: "Образовательный портал с информационными и учебными ресурсами.",
+        url: "https://ziyonet.uz"
+      },
+      {
+        id: "default-mobiuz",
+        name: "Mobiuz",
+        category: "Связь и операторы",
+        desc: "Официальный сайт мобильного оператора: тарифы, пакеты и услуги.",
+        url: "https://mobi.uz"
+      },
+      {
+        id: "default-uztelecom",
+        name: "UZTELECOM",
+        category: "Связь и операторы",
+        desc: "Официальный сайт национального оператора связи и его услуг.",
+        url: "https://uztelecom.uz"
+      },
+      {
+        id: "default-lex",
+        name: "Lex.uz",
+        category: "Государственные сервисы",
+        desc: "Национальная база данных законодательства Республики Узбекистан.",
+        url: "https://lex.uz"
+      }
+    ];
+
+    const FAV_STORAGE_KEY = "tasix_finder_favorites";
+    const CUSTOM_STORAGE_KEY = "tasix_finder_custom_sites";
+
+    // Получаем localStorage безопасно: в file:// и iframe он иногда запрещён.
+    function getSafeStorage() {
+      try {
+        const candidate = window.localStorage;
+        const testKey = "__tasix_finder_storage_test__";
+        candidate.setItem(testKey, "ok");
+        candidate.removeItem(testKey);
+        return candidate;
+      } catch (error) {
+        console.warn("localStorage недоступен; каталог будет работать без постоянного сохранения.", error);
+        return null;
+      }
+    }
+
+    const storage = getSafeStorage();
+
+    function readStorage(key, fallback, validator) {
+      if (!storage) return fallback;
+      try {
+        const raw = storage.getItem(key);
+        if (raw === null) return fallback;
+        const parsed = JSON.parse(raw);
+        return validator(parsed) ? parsed : fallback;
+      } catch (error) {
+        console.warn("Не удалось прочитать сохранённые данные:", error);
+        return fallback;
+      }
+    }
+
+    let favorites = readStorage(
+      FAV_STORAGE_KEY,
+      [],
+      value => Array.isArray(value) && value.every(item => typeof item === "string")
+    );
+
+    let customSites = readStorage(
+      CUSTOM_STORAGE_KEY,
+      [],
+      value => Array.isArray(value) && value.every(site =>
+        site && typeof site.id === "string" &&
+        typeof site.name === "string" &&
+        typeof site.category === "string" &&
+        typeof site.desc === "string" &&
+        typeof site.url === "string"
+      )
+    );
+
+    const searchInput = document.getElementById("searchInput");
+    const sitesGrid = document.getElementById("sitesGrid");
+    const categoryFilters = document.getElementById("categoryFilters");
+    const toggleFormBtn = document.getElementById("toggleFormBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const addFormBox = document.getElementById("addFormBox");
+    const addSiteForm = document.getElementById("addSiteForm");
+    const formNotice = document.getElementById("formNotice");
+    const storageStatus = document.getElementById("storageStatus");
+
+    function setStorageMessage(message) {
+      if (storageStatus) storageStatus.textContent = message;
+    }
+
+    let activeCategory = "Все";
+
+    function saveStorage(key, value) {
+      // Если браузер запрещает localStorage, интерфейс продолжает работать:
+      // изменения остаются в памяти до закрытия/перезагрузки страницы.
+      if (!storage) return true;
+      try {
+        storage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (error) {
+        console.warn("Не удалось сохранить данные в localStorage:", error);
+        setStorageMessage("Не удалось сохранить изменения. Проверь свободное место и настройки хранилища.");
+        return false;
+      }
+    }
+
+    function getAllSites() {
+      return [...customSites, ...defaultSites];
+    }
+
+    function normalizeUrl(rawUrl) {
+      let value = rawUrl.trim();
+      if (!/^https?:\/\//i.test(value)) value = "https://" + value;
+
+      let parsed;
+      try {
+        parsed = new URL(value);
+      } catch {
+        return null;
+      }
+
+      const hostname = parsed.hostname.toLowerCase();
+      const validDomain = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(hostname);
+
+      if (!["http:", "https:"].includes(parsed.protocol) || !validDomain) {
+        return null;
+      }
+      return parsed.href;
+    }
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function toggleForm() {
+      const isOpen = addFormBox.classList.toggle("open");
+      if (isOpen) formNotice.textContent = "";
+      toggleFormBtn.textContent = isOpen ? "✕ Закрыть форму" : "+ Добавить свой сайт";
+      toggleFormBtn.setAttribute("aria-expanded", String(isOpen));
+      if (tg && tg.BackButton) {
+        if (isOpen && typeof tg.BackButton.show === "function") tg.BackButton.show();
+        if (!isOpen && typeof tg.BackButton.hide === "function") tg.BackButton.hide();
+      }
+      if (isOpen) document.getElementById("siteName").focus();
+    }
+
+    toggleFormBtn.addEventListener("click", toggleForm);
+
+    function closeFormFromTelegram() {
+      if (!addFormBox.classList.contains("open")) return;
+      addFormBox.classList.remove("open");
+      toggleFormBtn.textContent = "+ Добавить свой сайт";
+      toggleFormBtn.setAttribute("aria-expanded", "false");
+      if (tg && tg.BackButton && typeof tg.BackButton.hide === "function") tg.BackButton.hide();
+    }
+
+    if (tg && tg.BackButton && typeof tg.BackButton.onClick === "function") {
+      tg.BackButton.onClick(closeFormFromTelegram);
+    }
+
+    const SHARE_BUTTON_LABEL = "↗ Поделиться";
+    let shareFeedbackTimer = null;
+
+    function showShareCopied() {
+      shareBtn.textContent = "✓ Ссылка скопирована!";
+      if (shareFeedbackTimer) window.clearTimeout(shareFeedbackTimer);
+      shareFeedbackTimer = window.setTimeout(() => {
+        shareBtn.textContent = SHARE_BUTTON_LABEL;
+        shareFeedbackTimer = null;
+      }, 2500);
+    }
+
+    function isMobileDevice() {
+      const userAgent = navigator.userAgent || "";
+      const mobileUserAgent = /Android|iPhone|iPod|IEMobile|Opera Mini|Mobile/i.test(userAgent);
+      // iPadOS иногда представляет iPad как настольный Mac, поэтому учитываем touch points.
+      const isIPad = /iPad/i.test(userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      return mobileUserAgent || isIPad;
+    }
+
+    async function copyCatalogLink(url) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(url);
+          showShareCopied();
+          return true;
+        }
+      } catch (error) {
+        console.warn("Clipboard API недоступен, используем запасной способ:", error);
+      }
+
+      // Запасной способ работает и при открытии страницы через file:// в старых браузерах.
+      let temporaryInput;
+      try {
+        temporaryInput = document.createElement("textarea");
+        temporaryInput.value = url;
+        temporaryInput.setAttribute("readonly", "");
+        temporaryInput.setAttribute("aria-hidden", "true");
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.top = "0";
+        temporaryInput.style.left = "-9999px";
+        temporaryInput.style.opacity = "0";
+        document.body.append(temporaryInput);
+        temporaryInput.select();
+        temporaryInput.setSelectionRange(0, temporaryInput.value.length);
+        const copied = document.execCommand("copy");
+        temporaryInput.remove();
+        temporaryInput = null;
+
+        if (copied) {
+          showShareCopied();
+          return true;
+        }
+      } catch (error) {
+        console.warn("Не удалось скопировать ссылку запасным способом:", error);
+      } finally {
+        if (temporaryInput) temporaryInput.remove();
+      }
+
+      window.prompt("Скопируй ссылку на каталог:", url);
+      return false;
+    }
+
+    async function shareCatalog() {
+      const shareData = {
+        title: "Tas-IX Finder",
+        text: "Каталог полезных ресурсов Узбекистана",
+        url: window.location.href
+      };
+
+      // В Telegram открываем штатное окно пересылки ссылки.
+      if (tg && typeof tg.openTelegramLink === "function") {
+        const telegramShareUrl = "https://t.me/share/url?url=" +
+          encodeURIComponent(shareData.url) + "&text=" + encodeURIComponent(shareData.text);
+        tg.openTelegramLink(telegramShareUrl);
+        return;
+      }
+
+      // На смартфонах и планшетах используем системное меню, если оно поддерживается.
+      // На компьютерах сразу копируем ссылку, даже если navigator.share там доступен.
+      if (isMobileDevice() && typeof navigator.share === "function") {
+        try {
+          if (!navigator.canShare || navigator.canShare(shareData)) {
+            await navigator.share(shareData);
+            return;
+          }
+        } catch (error) {
+          // Отмена пользователем — нормальный сценарий, не показываем лишнее окно.
+          if (error && error.name === "AbortError") return;
+          console.warn("Системное меню отправки недоступно:", error);
+        }
+      }
+
+      await copyCatalogLink(shareData.url);
+    }
+
+    shareBtn.setAttribute("aria-live", "polite");
+    shareBtn.addEventListener("click", shareCatalog);
+
+    addSiteForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const name = document.getElementById("siteName").value.trim();
+      const rawUrl = document.getElementById("siteUrl").value.trim();
+      const category = document.getElementById("siteCategory").value.trim();
+      const desc = document.getElementById("siteDesc").value.trim() || "Пользовательский ресурс.";
+
+      if (!name || !rawUrl || !category) {
+        formNotice.textContent = "Заполни название, ссылку и категорию.";
+        return;
+      }
+
+      const url = normalizeUrl(rawUrl);
+      if (!url) {
+        formNotice.textContent = "Некорректная ссылка. Укажи адрес вида https://example.uz";
+        return;
+      }
+
+      if (getAllSites().some(site => site.url.toLowerCase() === url.toLowerCase())) {
+        formNotice.textContent = "Этот адрес уже есть в каталоге.";
+        return;
+      }
+
+      const newSite = {
+        id: "custom-" + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2)),
+        name,
+        category,
+        desc,
+        url,
+        isCustom: true
+      };
+
+      customSites.unshift(newSite);
+      if (!saveStorage(CUSTOM_STORAGE_KEY, customSites)) {
+        customSites.shift();
+        formNotice.textContent = "Не удалось сохранить сайт. Освободи место в хранилище и попробуй снова.";
+        return;
+      }
+
+      addSiteForm.reset();
+      formNotice.textContent = storage
+        ? "Сайт добавлен в твой личный каталог."
+        : "Сайт добавлен до закрытия приложения (хранилище браузера недоступно).";
+      addFormBox.classList.remove("open");
+      toggleFormBtn.textContent = "+ Добавить свой сайт";
+      toggleFormBtn.setAttribute("aria-expanded", "false");
+      activeCategory = "Все";
+      renderFilters();
+      renderSites();
+    });
+
+    function deleteCustomSite(siteId) {
+      const target = customSites.find(site => site.id === siteId);
+      if (!target) return;
+
+      const performDelete = () => {
+        const previousSites = customSites;
+        const previousFavorites = favorites;
+        customSites = customSites.filter(site => site.id !== siteId);
+        favorites = favorites.filter(url => url !== target.url);
+
+        const sitesSaved = saveStorage(CUSTOM_STORAGE_KEY, customSites);
+        const favoritesSaved = saveStorage(FAV_STORAGE_KEY, favorites);
+        if (!sitesSaved || !favoritesSaved) {
+          customSites = previousSites;
+          favorites = previousFavorites;
+          setStorageMessage("Удаление отменено: не удалось сохранить изменения.");
+          return;
+        }
+
+        renderFilters();
+        renderSites();
+      };
+
+      const message = `Удалить «${target.name}» из личного каталога?`;
+      if (tg && typeof tg.showConfirm === "function") {
+        tg.showConfirm(message, confirmed => {
+          if (confirmed) performDelete();
+        });
+      } else if (window.confirm(message)) {
+        performDelete();
+      }
+    }
+
+    function toggleFavorite(siteUrl) {
+      const previousFavorites = favorites;
+      favorites = favorites.includes(siteUrl)
+        ? favorites.filter(url => url !== siteUrl)
+        : [...favorites, siteUrl];
+
+      if (!saveStorage(FAV_STORAGE_KEY, favorites)) {
+        favorites = previousFavorites;
+        return;
+      }
+      renderFilters();
+      renderSites();
+    }
+
+    function renderFilters() {
+      categoryFilters.replaceChildren();
+
+      const categories = ["Все", ...new Set(getAllSites().map(site => site.category).filter(Boolean).sort((a, b) => a.localeCompare(b, "ru")))];
+
+      const allButton = createElement("button", "filter-btn" + (activeCategory === "Все" ? " active" : ""), "Все");
+      allButton.type = "button";
+      allButton.addEventListener("click", () => {
+        activeCategory = "Все";
+        renderFilters();
+        renderSites();
+      });
+      categoryFilters.append(allButton);
+
+      const favoritesButton = createElement(
+        "button",
+        "filter-btn fav-tab" + (activeCategory === "__favorites__" ? " active" : ""),
+        `★ Избранное (${favorites.length})`
+      );
+      favoritesButton.type = "button";
+      favoritesButton.addEventListener("click", () => {
+        activeCategory = "__favorites__";
+        renderFilters();
+        renderSites();
+      });
+      categoryFilters.append(favoritesButton);
+
+      categories.slice(1).forEach(category => {
+        const button = createElement(
+          "button",
+          "filter-btn" + (activeCategory === category ? " active" : ""),
+          category
+        );
+        button.type = "button";
+        button.addEventListener("click", () => {
+          activeCategory = category;
+          renderFilters();
+          renderSites();
+        });
+        categoryFilters.append(button);
+      });
+    }
+
+    function renderSites() {
+      const query = searchInput.value.trim().toLocaleLowerCase("ru");
+      let sites = getAllSites();
+
+      if (activeCategory === "__favorites__") {
+        sites = sites.filter(site => favorites.includes(site.url));
+      } else if (activeCategory !== "Все") {
+        sites = sites.filter(site => site.category === activeCategory);
+      }
+
+      if (query) {
+        sites = sites.filter(site =>
+          [site.name, site.desc, site.category, site.url]
+            .some(value => value.toLocaleLowerCase("ru").includes(query))
+        );
+      }
+
+      sitesGrid.replaceChildren();
+
+      if (sites.length === 0) {
+        const empty = createElement("div", "empty",
+          activeCategory === "__favorites__" && favorites.length === 0
+            ? "В избранном пока ничего нет. Нажми ☆ на карточке сайта."
+            : "Ничего не найдено. Попробуй изменить запрос или категорию."
+        );
+        sitesGrid.append(empty);
+        return;
+      }
+
+      sites.forEach(site => {
+        const card = createElement("article", "card");
+        const top = createElement("div", "card-top");
+        const badges = createElement("div", "badges-wrap");
+        badges.append(createElement("span", "badge", site.category));
+        if (site.isCustom) badges.append(createElement("span", "badge custom", "Мой сайт"));
+
+        const actions = createElement("div", "card-actions");
+        const favoriteButton = createElement(
+          "button",
+          "icon-btn fav-btn" + (favorites.includes(site.url) ? " saved" : ""),
+          favorites.includes(site.url) ? "★" : "☆"
+        );
+        favoriteButton.type = "button";
+        favoriteButton.title = favorites.includes(site.url) ? "Убрать из избранного" : "Добавить в избранное";
+        favoriteButton.setAttribute("aria-label", favoriteButton.title);
+        favoriteButton.addEventListener("click", () => toggleFavorite(site.url));
+        actions.append(favoriteButton);
+
+        if (site.isCustom) {
+          const deleteButton = createElement("button", "icon-btn del-btn", "✕");
+          deleteButton.type = "button";
+          deleteButton.title = "Удалить сайт";
+          deleteButton.setAttribute("aria-label", "Удалить " + site.name);
+          deleteButton.addEventListener("click", () => deleteCustomSite(site.id));
+          actions.append(deleteButton);
+        }
+
+        top.append(badges, actions);
+        const title = createElement("h2", "", site.name);
+        const description = createElement("p", "", site.desc);
+        const link = createElement("a", "visit-btn", "Перейти на сайт →");
+        link.href = site.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        if (tg && typeof tg.openLink === "function") {
+          link.addEventListener("click", event => {
+            event.preventDefault();
+            tg.openLink(site.url);
+          });
+        }
+
+        card.append(top, title, description, link);
+        sitesGrid.append(card);
+      });
+    }
+
+    searchInput.addEventListener("input", renderSites);
+
+    renderFilters();
+    renderSites();
+
+    setStorageMessage(storage
+      ? (isTelegramApp
+          ? "Telegram Mini App · локальное сохранение на этом устройстве включено."
+          : "Локальное сохранение включено.")
+      : (isTelegramApp
+          ? "Telegram Mini App · изменения доступны до закрытия приложения."
+          : "Режим предпросмотра: изменения не сохранятся после закрытия страницы."));
+
+    // Скрываем системную кнопку «Назад», пока форма добавления закрыта.
+    if (tg && tg.BackButton && typeof tg.BackButton.hide === "function") {
+      tg.BackButton.hide();
+    }
+  </script>
+</body>
+</html>
